@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student CRUD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f8f9fa;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .actions button {
+            margin: 0 4px;
+            background: #28a745;
+        }
+
+        .actions button.delete {
+            background: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Student CRUD App</h2>
+
+    <form id="studentForm">
+        <input type="text" id="name" placeholder="Enter name" required>
+        <input type="number" id="age" placeholder="Enter age" required>
+        <button type="submit" id="submitBtn">Add</button>
+    </form>
+
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        let students = [];
+        let editIndex = -1;
+
+        const form = document.getElementById('studentForm');
+        const nameInput = document.getElementById('name');
+        const ageInput = document.getElementById('age');
+        const submitBtn = document.getElementById('submitBtn');
+        const tbody = document.querySelector('#studentTable tbody');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const age = ageInput.value.trim();
+
+            if (editIndex === -1) {
+                // Create
+                students.push({ name, age });
+            } else {
+                // Update
+                students[editIndex] = { name, age };
+                editIndex = -1;
+                submitBtn.textContent = "Add";
+            }
+
+            form.reset();
+            renderTable();
+        });
+
+        function renderTable() {
+            tbody.innerHTML = "";
+            students.forEach((student, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${student.name}</td>
+          <td>${student.age}</td>
+          <td class="actions">
+            <button onclick="editStudent(${index})">Edit</button>
+            <button class="delete" onclick="deleteStudent(${index})">Delete</button>
+          </td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.editStudent = function (index) {
+            const student = students[index];
+            nameInput.value = student.name;
+            ageInput.value = student.age;
+            editIndex = index;
+            submitBtn.textContent = "Save";
+        };
+
+        window.deleteStudent = function (index) {
+            students.splice(index, 1);
+            renderTable();
+        };
+    </script>
+</body>
+
+</html>
